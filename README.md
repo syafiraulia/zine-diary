@@ -11,6 +11,7 @@ You write an honest entry. Claude rewrites it as a title, a few short lines and 
 | Style | Looks like |
 | --- | --- |
 | macOS | a notes window on a desktop, with a sticky note and dock |
+| Desktop | a busy laptop desktop: browser pin, files window, notes list, sticky note, calendar widget and dock |
 | iPhone | lock screen notifications |
 | Locker | grey locker doors with draggable stickers and a label band |
 | Handwritten | big handwriting over a photo or paper |
