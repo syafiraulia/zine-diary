@@ -18,9 +18,10 @@ You write an honest entry. Claude rewrites it as a title, a few short lines and 
 | Magazine | an editorial grid of colour blocks and photo crops |
 | Label | a photo annotated with blue label boxes and huge thin type |
 | Overlay | huge staggered lowercase type over a full photo, with a footnote |
+| Dots | the title drawn as connect-the-dots lettering, with numbered stray dots |
 | Scrapbook | a starry collage with a spiral notebook and polaroid |
 
-Everything is editable: the text, five colours plus presets for each style, fonts for titles, body and handwriting, text sizes, a photo, and 12 kinds of stickers you can drag, rotate, resize and recolour.
+Everything is editable: the text, five colours plus presets for each style, fonts for titles, body and handwriting, text sizes, a photo, and 12 kinds of stickers you can drag, rotate, resize and recolour. The dock in the macOS and Desktop styles is editable too: add, remove and reorder icons, upload your own icon images or make simple ones with a label and two colours, and show or hide the trash.
 
 ## How the recap works here
 

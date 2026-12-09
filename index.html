@@ -102,7 +102,12 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
 .adds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .adds button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-size:13px}
 .adds button:hover{border-color:var(--ink)}
-.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file{position:relative;overflow:hidden}
+.drow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dprev{width:44px;height:44px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;font:700 16px/1 "Instrument Sans";background-size:cover;background-position:center;border:1px solid var(--line)}
+.drow .in{width:64px;flex:none;text-align:center}.drow input[type=color]{width:44px;flex:none}
+.drow .grow{flex:1}.drow .btn.sm{min-height:44px;padding:0 12px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--ac)}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
   <div class="pane" id="p-edit" hidden>
     <details class="sec" open><summary>Text on the visual</summary><div>
@@ -138,6 +143,12 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
       <div class="adds" id="adds"></div>
       <p class="note">Tap a sticker on the visual to select it, then drag. Arrow keys nudge, Delete removes.</p>
       <div class="row"><button class="btn sm" id="clearStk">Remove all stickers</button><button class="btn sm" id="resetTpl">Reset this style</button></div>
+    </div></details>
+    <details class="sec" id="dockSec"><summary>Dock</summary><div>
+      <p class="note" style="margin-top:0">Shown in the macOS and Desktop styles. Upload your own icon images, or make simple ones with a short label and two colors. Tap the dock on the visual to jump here.</p>
+      <div id="dockList"></div>
+      <div class="row"><button class="btn sm" id="dockAdd">Add icon</button><button class="btn sm" id="dockCal">Add calendar</button><label class="chk"><input type="checkbox" id="dockTrash"> Trash at the end</label></div>
+      <div class="row"><button class="btn sm" id="dockReset">Reset dock</button></div>
     </div></details>
     <details class="sec"><summary>Use a reference</summary><div>
       <p class="note" style="margin-top:0">Upload a screenshot of a design you like. Claude picks the closest style and matches its colors and fonts.</p>
@@ -254,7 +265,9 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
 .msticky{position:absolute;background:var(--zac2);color:#222;padding:34px 34px 30px;font:calc(42px*var(--bs))/1.15 var(--zfh),cursive;box-shadow:0 20px 34px rgba(0,0,0,.22);transform:rotate(-3deg)}
 .msticky small{display:block;font:500 18px/1 var(--zfb),sans-serif;opacity:.55;margin-top:18px}
 .mdock{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:14px;padding:12px 16px;background:rgba(255,255,255,.5);border-radius:28px;border:1px solid rgba(255,255,255,.7)}
-.mdock i{width:66px;height:66px;border-radius:16px;display:block}
+.mdock i{width:66px;height:66px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 26px/1 var(--zfb),sans-serif;letter-spacing:-.02em;overflow:hidden;background-size:cover;background-position:center}
+.mdock .sep{display:block;width:2px;background:rgba(0,0,0,.18);margin:6px 2px}
+.mdock i.trash{background:rgba(255,255,255,.35)}
 .sq .mwin{left:5%;width:58%;top:100px}.sq .msticky{right:4.5%;width:33%;top:27%}
 .tt .mwin{left:7%;right:7%;top:450px}.tt .msticky{left:9%;width:50%;bottom:210px}
 .tt .mwid{left:7%}.tt .mwid.m2{left:auto;right:7%}
@@ -367,6 +380,12 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
 .sbbar{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:var(--zac2);color:#fff;padding:16px 34px;font:500 23px/1 var(--zfb),sans-serif;white-space:nowrap;border-radius:6px}
 .sq .pol{left:5%;top:14%;width:31%}.sq .nb{left:41%;top:7%;width:53%}.sq .torn{left:5%;top:67%;width:34%}
 .tt .nb{left:8%;top:8%;width:84%}.tt .pol{left:7%;top:52%;width:44%}.tt .torn{right:7%;top:59%;width:40%}
+/* connect-the-dots lettering */
+.dt{position:absolute;inset:0;background:var(--zbg);color:var(--zink)}
+.dt svg{position:absolute;inset:0}
+.dt .n{position:absolute;font:500 var(--nfs)/1 var(--zfb),sans-serif;color:var(--zink);white-space:nowrap}
+.dt .sub{position:absolute;right:7%;bottom:5.5%;font:calc(54px*var(--ts))/1 var(--zfh),cursive;color:var(--zac);letter-spacing:.12em;transform:rotate(-3deg)}
+.dt .qt{position:absolute;left:7%;bottom:6%;width:48%;font:400 calc(20px*var(--bs))/1.35 var(--zfb),sans-serif;opacity:.7}
 /* desktop collage */
 .dk{position:absolute;inset:0;background:linear-gradient(160deg,var(--zbg),var(--zac) 190%)}
 .dw{position:absolute;background:var(--zpa);color:var(--zink);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.12);display:flex;flex-direction:column}
@@ -408,8 +427,8 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
 .dss{position:absolute;right:.8%;top:8%;width:7%;display:flex;flex-direction:column;gap:18px}
 .dss div{text-align:center;color:#fff;font:600 12px/1.2 var(--zfb),sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .dss i{display:block;width:62px;height:44px;margin:0 auto 5px;background-color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.dk .mdock i.cal{background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 30px/1 var(--zfb),sans-serif}
-.dk .mdock i.cal small{font-size:12px;color:#e53935;text-transform:uppercase;margin-bottom:2px}
+.mdock i.cal{background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 30px/1 var(--zfb),sans-serif}
+.mdock i.cal small{font-size:12px;color:#e53935;text-transform:uppercase;margin-bottom:2px}
 .sq .dcal{left:2.5%;top:6%;width:21%}.sq .dbr{left:3%;top:17%;width:50%;height:73%}.sq .dfd{left:41%;top:7%;width:45%;height:40%}.sq .dnt{left:49%;top:43%;width:47%;height:46%}.sq .dst{left:1.5%;top:67%;width:30%}
 .tt .dcal{left:5%;top:5%;width:40%}.tt .dst{left:50%;top:5.5%;width:44%}.tt .dbr{left:4%;top:19%;width:66%;height:44%}.tt .dfd{left:38%;top:28%;width:58%;height:27%}.tt .dnt{left:6%;top:59%;width:88%;height:31%}.tt .dss{display:none}
 /* overlay (big staggered type over a photo) */
@@ -473,6 +492,45 @@ function stkInner(s,c){const col=esc(s.c),t=esc(tok(s.t,c));
 const stkHTML=(s,i,c,sel)=>`<div class="stk${sel?' sel':''}" data-id="${esc(s.id)}" style="left:${+s.x}%;top:${+s.y}%;transform:translate(-50%,-50%) rotate(${+s.r}deg) scale(${+s.s});z-index:${20+i}">${stkInner(s,c)}</div>`;
 const S=(k,x,y,r=0,t,col,s=1)=>({k,x,y,r,s,t:t??SDT[k]??'',c:col||SDC[k]});
 
+/* ---------- dock (shared by macOS + Desktop) ---------- */
+const DLS='zinediary.dock';let dockDoc=null,dockT;
+const isHex=x=>/^#[0-9a-f]{6}$/i.test(x||'');
+function defaultDock(){const app=g=>{const [a,b]=g.split(',');return{id:uid(),k:'app',t:'',c1:a,c2:b,img:''}};return{items:[...DOCK.slice(0,4).map(app),{id:uid(),k:'cal'},...DOCK.slice(4).map(app)],trash:true}}
+function cleanDock(v){if(!v||!Array.isArray(v.items))return null;return{trash:v.trash!==false,items:v.items.slice(0,12).map(x=>x&&x.k==='cal'?{id:String(x.id||uid()),k:'cal'}:{id:String(x?.id||uid()),k:'app',t:String(x?.t||'').slice(0,3),c1:isHex(x?.c1)?x.c1:'#cccccc',c2:isHex(x?.c2)?x.c2:'#999999',img:typeof x?.img==='string'&&x.img.startsWith('data:image/')&&x.img.length<300000?x.img:''})}}
+let dock=(()=>{try{return cleanDock(JSON.parse(localStorage.getItem(DLS)||'null'))}catch{return null}})()||defaultDock();
+const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+const TRASH='<svg width="44" height="50" viewBox="0 0 44 50"><rect x="6" y="10" width="32" height="38" rx="5" fill="rgba(255,255,255,.6)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="3" y="5" width="38" height="6" rx="3" fill="rgba(255,255,255,.85)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M15 17v24M22 17v24M29 17v24" stroke="rgba(0,0,0,.22)" stroke-width="2"/></svg>';
+function dockHTML(c){return `<div class="mdock">${dock.items.map(it=>it.k==='cal'?`<i class="cal"><small>${esc(c.monthName.slice(0,3))}</small>${c.dayNum}</i>`:it.img?`<i style="background-image:url(${it.img});background-color:transparent"></i>`:`<i style="background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.62?'#111':'#fff'}">${esc(it.t)}</i>`).join('')}${dock.trash?`<b class="sep"></b><i class="trash">${TRASH}</i>`:''}</div>`}
+function saveDock(){try{localStorage.setItem(DLS,JSON.stringify(dock))}catch{}clearTimeout(dockT);if(dockDoc)dockT=setTimeout(()=>dockDoc.set(JSON.parse(JSON.stringify(dock))).catch(()=>{}),1200)}
+
+/* ---------- dot-to-dot letters (x 0–4, y 0–6) ---------- */
+const O_=[[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]],P_=[[0,6],[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]];
+const GL={a:[[[0,6],[0,2],[2,0],[4,2],[4,6]],[[0,3.6],[4,3.6]]],b:[[[0,3],[0,0],[3,0],[4,1],[4,2],[3,3],[0,3],[0,6],[3,6],[4,5],[4,4],[3,3]]],
+c:[[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[3,6],[4,5]]],d:[[[0,0],[0,6],[2,6],[4,4],[4,2],[2,0],[0,0]]],e:[[[4,0],[0,0],[0,6],[4,6]],[[0,3],[3,3]]],
+f:[[[4,0],[0,0],[0,6]],[[0,3],[3,3]]],g:[[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[3,6],[4,5],[4,3],[2,3]]],h:[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],
+i:[[[1,0],[3,0]],[[2,0],[2,6]],[[1,6],[3,6]]],j:[[[1,0],[4,0]],[[3,0],[3,5],[2,6],[1,6],[0,5]]],k:[[[0,0],[0,6]],[[4,0],[0,3.6]],[[1.3,2.7],[4,6]]],
+l:[[[0,0],[0,6],[4,6]]],m:[[[0,6],[0,0],[2,3],[4,0],[4,6]]],n:[[[0,6],[0,0],[4,6],[4,0]]],o:[O_],p:[P_],q:[O_,[[2.6,4.6],[4.4,6.4]]],r:[P_,[[2,3],[4,6]]],
+s:[[[4,1],[3,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5]]],t:[[[0,0],[4,0]],[[2,0],[2,6]]],u:[[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]],
+v:[[[0,0],[2,6],[4,0]]],w:[[[0,0],[1,6],[2,3],[3,6],[4,0]]],x:[[[0,0],[4,6]],[[4,0],[0,6]]],y:[[[0,0],[2,3],[4,0]],[[2,3],[2,6]]],z:[[[0,0],[4,0],[0,6],[4,6]]]};
+const rng=t=>{let h=2166136261;for(const ch of String(t))h=Math.imul(h^ch.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let x=h;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}};
+function dotsArt(title,W,H,top,bot){const R=rng(title),words=String(title).toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean).slice(0,8),rows=[];
+ for(const w of words){const l=rows[rows.length-1];if(l&&(l+' '+w).replace(/ /g,'').length<=4)rows[rows.length-1]=l+' '+w;else rows.push(w)}
+ if(!rows.length)rows.push('today');
+ const units=r=>[...r].reduce((a,ch)=>a+(ch===' '?3:5.6),0)-1.6;
+ const mx=Math.max(...rows.map(units)),avail=H-top-bot;let u=Math.min((W*.8)/mx,avail/(rows.length*9.6),34);
+ const lines=[],dots=[],used=[];let n=1,y=top+(avail-rows.length*9.6*u)/2+1.6*u;
+ rows.forEach(r=>{const w=units(r)*u,slack=W-w;let x=clamp(slack/2+(R()-.5)*slack*.55,W*.06,W*.94-w);
+  used.push([x-u,y-1.4*u,x+w+u,y+7.4*u]);
+  for(const ch of r){if(ch===' '){x+=3*u;continue}const g=GL[ch]||[];
+   for(const pl of g){const pts=pl.map(([px,py])=>[x+(px+(R()-.5)*.35)*u,y+(py+(R()-.5)*.3)*u]);lines.push(pts);
+    pts.forEach((p,i)=>{if(i===pl.length-1&&pl[0][0]===pl[i][0]&&pl[0][1]===pl[i][1])return;dots.push([p[0],p[1],n++])})}
+   x+=5.6*u}
+  y+=9.6*u});
+ const free=[];let tries=0,want=Math.round(W*H/52000);
+ while(free.length<want&&tries++<600){const px=W*(.04+R()*.92),py=H*(.03+R()*.9);if(used.some(b=>px>b[0]&&px<b[2]&&py>b[1]&&py<b[3]))continue;if(free.some(f=>Math.hypot(f[0]-px,f[1]-py)<u*3))continue;free.push([px,py])}
+ free.forEach(f=>{n+=1+Math.floor(R()*4);dots.push([f[0],f[1],n])});
+ return{lines,dots,u}}
+
 /* ---------- templates ---------- */
 const P=c=>c.photo?`<div class="ph" style="background-image:url(${c.photo})"></div>`:'';
 const ps=L=>L.map(l=>`<p>${esc(l)}</p>`).join('');
@@ -485,7 +543,7 @@ mac:{name:'macOS',d:{bg:'#c9d6ff',paper:'#ffffff',ink:'#1a1a1a',ac:'#2b3df5',ac2
  <div class="mwin"><div class="mtb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${esc(r.title)}.txt</span></div>
  <div class="mbd"><aside><p class="h">Favorites</p><p class="on">today</p>${r.keywords.filter(Boolean).map(k=>`<p>${esc(k)}</p>`).join('')}<p class="h">Mood</p><p>${esc(r.mood)}</p></aside><main><h1>${esc(r.title)}</h1><div class="ml">${ps(r.lines)}</div></main></div></div>
  <div class="msticky">${esc(r.quote)}<small>${esc(c.dateShort)}</small></div>
- <div class="mdock">${DOCK.map(g=>`<i style="background:linear-gradient(160deg,${g})"></i>`).join('')}</div></div>`}},
+ ${dockHTML(c)}</div>`}},
 desk:{name:'Desktop',d:{bg:'#9db89a',paper:'#ffffff',ink:'#141414',ac:'#e2473b',ac2:'#fff59a',fd:'Instrument Serif',fb:'Inter Tight',fh:'Pen Handwriting'},
  pre:[{bg:'#9db89a',paper:'#ffffff',ink:'#141414',ac:'#e2473b',ac2:'#fff59a'},{bg:'#2b3df5',paper:'#ffffff',ink:'#141414',ac:'#ff5a1f',ac2:'#ffe14d'},{bg:'#2a2c33',paper:'#1e1f24',ink:'#ececec',ac:'#7aa2ff',ac2:'#fff59a'},{bg:'#f2c4d4',paper:'#fffafc',ink:'#2a1520',ac:'#c2185b',ac2:'#fff3b0'}],
  st:()=>[],
@@ -507,7 +565,7 @@ desk:{name:'Desktop',d:{bg:'#9db89a',paper:'#ffffff',ink:'#141414',ac:'#e2473b',
  <div class="dw dfd"><div class="dtb">${lights}<span class="ch">‹ ›</span><span class="ttl">Recents</span></div><div class="bd"><aside><p class="on">Recents</p><p>Shared</p><p class="h">Favorites</p><p>Desktop</p><p>Downloads</p><p>Documents</p><p class="h">Locations</p><p>${esc(name)}</p><p>Trash</p></aside><main><div class="pv" style="${bgp('50% 50%')}">${ph?'':esc(K[1]||r.title)}</div><div class="strip">${strip}</div></main></div></div>
  <div class="dw dnt"><div class="dtb">${lights}<span class="ttl">Notes</span><span style="margin-left:auto;opacity:.5;font-weight:500">${L.length} notes</span></div><div class="bd"><p class="mo">${esc(c.monthName)}</p>${notes}</div></div>
  <div class="dst">${esc(r.quote)}</div>
- <div class="mdock">${DOCK.slice(0,4).map(g=>`<i style="background:linear-gradient(160deg,${g})"></i>`).join('')}<i class="cal"><small>${esc(c.monthName.slice(0,3))}</small>${c.dayNum}</i>${DOCK.slice(4).map(g=>`<i style="background:linear-gradient(160deg,${g})"></i>`).join('')}</div></div>`}},
+ ${dockHTML(c)}</div>`}},
 ios:{name:'iPhone',d:{bg:'#f3b6c9',paper:'#ffffff',ink:'#111111',ac:'#5b6cff',ac2:'#ffffff',fd:'Inter Tight',fb:'Inter Tight',fh:'Caveat'},
  pre:[{bg:'#f3b6c9',paper:'#ffffff',ink:'#111111',ac:'#5b6cff',ac2:'#ffffff'},{bg:'#1f2d24',paper:'#f3f7ee',ink:'#111111',ac:'#9fc28f',ac2:'#ffffff'},{bg:'#ffb36b',paper:'#ffffff',ink:'#111111',ac:'#ff5f6d',ac2:'#ffffff'},{bg:'#0d0d12',paper:'#e8e8ee',ink:'#111111',ac:'#3a3a4d',ac2:'#ffffff'}],
  st:()=>[],
@@ -558,6 +616,14 @@ label:{name:'Label',d:{bg:'#7b7770',paper:'#ffffff',ink:'#ffffff',ac:'#1f35ff',a
  <h1 class="lbt" style="font-size:calc(${fit(r.title,880,2,.44,tt?250:170)}px*var(--ts))">${esc(r.title)}</h1>
  <div class="lbs"><div class="vl"></div><div class="hl"></div><div class="mono">${esc(mono)}</div><div class="lbn">${String(c.doy).padStart(3,'0')}</div></div>
  <div class="bl"></div><div class="lbh">${esc(c.handle)}</div></div>`}},
+dots:{name:'Dots',d:{bg:'#f6efe4',paper:'#ffffff',ink:'#1a1a1a',ac:'#c8323a',ac2:'#1a1a1a',fd:'Instrument Serif',fb:'Inter Tight',fh:'Pen Handwriting'},
+ pre:[{bg:'#f6efe4',paper:'#ffffff',ink:'#1a1a1a',ac:'#c8323a',ac2:'#1a1a1a'},{bg:'#ffffff',paper:'#ffffff',ink:'#111111',ac:'#2b3df5',ac2:'#111111'},{bg:'#151515',paper:'#151515',ink:'#f2f2f2',ac:'#ffd84d',ac2:'#f2f2f2'},{bg:'#f7d9e3',paper:'#ffffff',ink:'#24301f',ac:'#2f6b3a',ac2:'#24301f'}],
+ st:()=>[],
+ render:c=>{const r=c.r,W=1080,H=c.H,a=dotsArt(r.title,W,H,c.tt?160:70,c.tt?230:140),u=a.u,sw=(u*.26*c.d.ts).toFixed(1),dr=(Math.max(4,u*.17)).toFixed(1);
+ const path=a.lines.map(p=>`<polyline points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${esc(c.d.ac)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ const dots=a.dots.map(d=>`<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="${dr}" fill="${esc(c.d.ink)}"/>`).join('');
+ const nums=a.dots.map((d,i)=>`<span class="n" style="left:${(d[0]+(i%2?u*.35:-u*.95)).toFixed(1)}px;top:${(d[1]-u*.75).toFixed(1)}px">${d[2]}</span>`).join('');
+ return `<div class="dt" style="--nfs:${Math.round(clamp(u*.52,13,19)*c.d.bs)}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${path}${dots}</svg>${nums}<p class="qt">${esc(r.quote)}</p><p class="sub">${esc(r.mood)}</p></div>`}},
 overlay:{name:'Overlay',d:{bg:'#2c2f36',paper:'#ffffff',ink:'#f6f1a9',ac:'#f6f1a9',ac2:'#2b3df5',fd:'Generic G50 CC Typic DEMO',fb:'Inter Tight',fh:'Caveat'},
  pre:[{bg:'#2c2f36',paper:'#ffffff',ink:'#f6f1a9',ac:'#f6f1a9',ac2:'#2b3df5'},{bg:'#1b1b1b',paper:'#ffffff',ink:'#ffffff',ac:'#ffffff',ac2:'#ff3b30'},{bg:'#d9dcd6',paper:'#111111',ink:'#2b3df5',ac:'#2b3df5',ac2:'#111111'},{bg:'#3a2430',paper:'#ffffff',ink:'#ffc6e0',ac:'#ffc6e0',ac2:'#ffffff'}],
  st:()=>[],
@@ -618,6 +684,7 @@ function layout(){const el=host.firstElementChild;if(!el)return;const H=cur.fmt=
 const ro=new ResizeObserver(()=>layout());ro.observe($('#mat'));addEventListener('resize',layout);
 
 host.addEventListener('pointerdown',ev=>{const st=ev.target.closest('.stk');
+ if(!st&&ev.target.closest('.mdock')){setTab('edit');const d=$('#dockSec');d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});return}
  if(!st){if(ui.sel){ui.sel=null;host.querySelectorAll('.stk.sel').forEach(x=>x.classList.remove('sel'));syncSbar()}return}
  ev.preventDefault();const id=st.dataset.id,s=stickers().find(x=>x.id===id);if(!s)return;
  if(ui.sel!==id){host.querySelectorAll('.stk.sel').forEach(x=>x.classList.remove('sel'));st.classList.add('sel');ui.sel=id;syncSbar()}
@@ -726,6 +793,27 @@ $('#arch').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),
 $('#copyCap').addEventListener('click',async()=>{const t=(cur.recap||{}).caption||'';if(!t){toast('No caption yet');return}
  try{await navigator.clipboard.writeText(t);toast('Caption copied')}catch{const r=document.createRange();r.selectNodeContents($('#capTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Text selected — copy it manually')}});
 
+/* ---------- dock editor ---------- */
+function renderDockList(){$('#dockTrash').checked=dock.trash;$('#dockList').innerHTML=dock.items.map((it,i)=>{const mv=`<span class="grow"></span><button class="btn sm" data-mv="-1" aria-label="Move left"${i?'':' disabled'}>←</button><button class="btn sm" data-mv="1" aria-label="Move right"${i<dock.items.length-1?'':' disabled'}>→</button><button class="btn sm" data-rm aria-label="Remove">Remove</button>`;
+ if(it.k==='cal')return `<div class="drow" data-id="${esc(it.id)}"><span class="dprev" style="background:#fff;color:#e53935">${c0().dayNum}</span><span style="font-size:14px">Calendar (today's date)</span>${mv}</div>`;
+ const pv=it.img?`background-image:url(${it.img})`:`background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.62?'#111':'#fff'}`;
+ return `<div class="drow" data-id="${esc(it.id)}"><span class="dprev" style="${pv}">${it.img?'':esc(it.t)}</span>${it.img?`<button class="btn sm" data-noimg>Remove image</button>`:`<input class="in" data-f="t" maxlength="3" placeholder="Aa" aria-label="Label" value="${esc(it.t)}"><input type="color" data-f="c1" aria-label="Top color" value="${it.c1}"><input type="color" data-f="c2" aria-label="Bottom color" value="${it.c2}">`}<span class="btn sm file">Image<input type="file" accept="image/*" data-f="img"></span>${mv}</div>`}).join('')}
+const c0=()=>ctx(cur.fmt);
+const dIt=el=>{const r=el.closest('.drow');return r?dock.items.find(x=>x.id===r.dataset.id):null};
+function dockChanged(list=true){saveDock();if(list)renderDockList();renderPreview()}
+$('#dockList').addEventListener('input',e=>{const it=dIt(e.target),f=e.target.dataset.f;if(!it||!f||f==='img')return;it[f]=f==='t'?e.target.value.slice(0,3):e.target.value;
+ const pv=e.target.closest('.drow').querySelector('.dprev');pv.style.background=`linear-gradient(160deg,${it.c1},${it.c2})`;pv.style.color=lum(it.c1)>.62?'#111':'#fff';pv.textContent=it.t;dockChanged(false)});
+$('#dockList').addEventListener('change',async e=>{if(e.target.dataset.f!=='img')return;const it=dIt(e.target),f=e.target.files[0];e.target.value='';if(!it||!f)return;
+ try{const cv=await readImg(f,160);it.img=cv.toDataURL('image/png');dockChanged()}catch{toast('That image could not be opened')}});
+$('#dockList').addEventListener('click',e=>{const it=dIt(e.target);if(!it)return;const a=dock.items,i=a.indexOf(it);
+ if(e.target.closest('[data-rm]')){a.splice(i,1);dockChanged()}
+ else if(e.target.closest('[data-noimg]')){it.img='';dockChanged()}
+ else{const m=e.target.closest('[data-mv]');if(m){const j=i+(+m.dataset.mv);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dockChanged()}}});
+$('#dockAdd').addEventListener('click',()=>{if(dock.items.length>=12){toast('The dock holds up to 12 icons');return}const g=DOCK[dock.items.length%DOCK.length].split(',');dock.items.push({id:uid(),k:'app',t:'',c1:g[0],c2:g[1],img:''});dockChanged()});
+$('#dockCal').addEventListener('click',()=>{if(dock.items.length>=12){toast('The dock holds up to 12 icons');return}dock.items.push({id:uid(),k:'cal'});dockChanged()});
+$('#dockTrash').addEventListener('change',e=>{dock.trash=e.target.checked;dockChanged(false)});
+$('#dockReset').addEventListener('click',()=>{dock=defaultDock();dockChanged()});
+
 /* ---------- images & fonts ---------- */
 function readImg(file,max,type,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 $('#photoUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await readImg(f,1500);photos[cur.id]=cv.toDataURL('image/jpeg',.84);if(!cur.sample)savePhoto(cur.id);renderPreview();toast('Photo added')}catch{toast('That photo could not be opened')}});
@@ -747,7 +835,7 @@ $('#fontUp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 
 /* ---------- Claude: recap & reference ---------- */
 const TONE={puitis:'poetic and layered — soft, concrete metaphors',minimalis:'minimal — very few words, lots of empty space, every line can stand alone',jujur:'honest and unpolished, like a note to yourself — still never spelling things out'};
-const HINT={mac:'a notes window on a laptop — lines like slow typing',desk:'a busy laptop desktop with app windows — lines read like note titles in a notes app, the quote like a sticky note to yourself',ios:'lock screen notifications — each line short like an incoming message',locker:'a note taped to a locker — plain, a little playful',tulis:'handwritten scrawl — very short, written fast',majalah:'an editorial magazine — the title like a quiet headline',label:'a photo with annotation labels — sharp keywords like labels',scrap:'a scrapbook — warm and personal',overlay:'huge lowercase type over a photo — the title reads like a sentence split across lines, quote works as a small footnote'};
+const HINT={dots:'connect-the-dots lettering — the title is drawn letter by letter, so keep it 2–4 short words',mac:'a notes window on a laptop — lines like slow typing',desk:'a busy laptop desktop with app windows — lines read like note titles in a notes app, the quote like a sticky note to yourself',ios:'lock screen notifications — each line short like an incoming message',locker:'a note taped to a locker — plain, a little playful',tulis:'handwritten scrawl — very short, written fast',majalah:'an editorial magazine — the title like a quiet headline',label:'a photo with annotation labels — sharp keywords like labels',scrap:'a scrapbook — warm and personal',overlay:'huge lowercase type over a photo — the title reads like a sentence split across lines, quote works as a small footnote'};
 function prompt(again){const prev=again&&cur.recap?.title?`\nThis is a redo. Make something genuinely different from the previous version (previous title: "${cur.recap.title}"), using different images.`:'';
  const lang=(cur.lang||'en')==='en'?'Write everything in English, even if the entry is in another language (it may be Indonesian or mixed). Natural, contemporary English, not a literal translation.':'Write in the same language as the entry; if it mixes Indonesian and English, mixing naturally is fine.';
  return `You are a zine writer. Turn someone's diary entry into short text for a visual they will share on Instagram Stories or TikTok.
@@ -800,7 +888,7 @@ $('#go').addEventListener('click',()=>genRecap(false));$('#again').addEventListe
 $('#refUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const msg=t=>{$('#refMsg').textContent=t};
  msg('Looking at your reference…');const s=await getSample();let lim=null;try{lim=s&&await s.limits()}catch{}
  try{
-  const p=`Look at this design reference. Choose the single closest template: mac (one laptop notes window), desk (busy laptop desktop collage with several overlapping app windows, widgets and dock), ios (phone lock screen, notifications), locker (locker with stickers), tulis (big handwriting over a photo or paper), majalah (editorial grid), label (photo with annotation label boxes), scrap (scrapbook collage), overlay (huge staggered lowercase type over a full photo with a small footnote). Take its colour palette. Choose fonts from this list only: ${allFonts().join(', ')}.
+  const p=`Look at this design reference. Choose the single closest template: mac (one laptop notes window), desk (busy laptop desktop collage with several overlapping app windows, widgets and dock), ios (phone lock screen, notifications), locker (locker with stickers), tulis (big handwriting over a photo or paper), majalah (editorial grid), label (photo with annotation label boxes), scrap (scrapbook collage), overlay (huge staggered lowercase type over a full photo with a small footnote), dots (title drawn as connect-the-dots lettering with numbers on a plain ground). Take its colour palette. Choose fonts from this list only: ${allFonts().join(', ')}.
 Reply with ONLY JSON: {"template":"...","bg":"#rrggbb","paper":"#rrggbb","ink":"#rrggbb","ac":"#rrggbb","ac2":"#rrggbb","display":"...","body":"...","hand":"...","note":"one short English sentence about what you took from the reference"}
 bg = main background, paper = paper/card, ink = text colour on paper, ac = main accent, ac2 = second accent.`;
   let v;if(s&&lim?.images){const cv=await readImg(f,1024);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));v=await s.json(p,{images:[blob],modelTier:'default'});if(typeof v==='string')v=JSON.parse(v)}
@@ -832,11 +920,13 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hi
 $('#today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 {const cid=loadLocal(),L=sorted();if(L.length){cur=entries[cid]||L[0]}else{cur=sampleEntry();entries={sample:cur}}loadPhoto(cur.id)}
 for(const e of Object.values(entries)){e.lang=e.lang||'en';e.designs=e.designs||{};e.stickers=e.stickers||{};e.moods=e.moods||[];if(!T[e.tpl])e.tpl='mac'}
-syncAll();renderPreview();setSave(sorted().length?'saved in this browser':'');
+renderDockList();syncAll();renderPreview();setSave(sorted().length?'saved in this browser':'');
 document.fonts.ready.then(()=>layout());
 (async()=>{if(!CL)return;try{const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  col=db.collection('data/users/'+id);
  fontCol=db.collection('data/users/'+id+'/lists/fonts');
+ dockDoc=db.collection('data/users/'+id+'/lists/prefs').doc('dock');
+ (async()=>{try{const ds=await Promise.race([dockDoc.get(),wait(10000).then(()=>null)]);if(ds&&ds.exists){const v=cleanDock(ds.data());if(v){dock=v;try{localStorage.setItem(DLS,JSON.stringify(dock))}catch{}renderDockList();renderPreview()}}}catch{}})();
  (async()=>{try{const fs=await Promise.race([fontCol.get(),wait(10000).then(()=>null)]);if(!fs)return;let n=0;
   for(const d of fs.docs){const v=d.data();if(!v||typeof v.n!=='string'||typeof v.d!=='string'||customFonts.includes(v.n))continue;try{await addFont(v.n.slice(0,60),unb64(v.d));n++}catch{}}
   if(n){syncEdit();renderPreview()}}catch{}})();const snap=await Promise.race([col.get(),wait(10000).then(()=>null)]);if(!snap)return;
