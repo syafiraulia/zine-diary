@@ -146,9 +146,11 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
     </div></details>
     <details class="sec" id="dockSec"><summary>Dock</summary><div>
       <p class="note" style="margin-top:0">Shown in the macOS and Desktop styles. Upload your own icon images, or make simple ones with a short label and two colors. Tap the dock on the visual to jump here.</p>
+      <span class="lab">Quick sets</span><div class="chips" id="dockSets"></div>
       <div id="dockList"></div>
       <div class="row"><button class="btn sm" id="dockAdd">Add icon</button><button class="btn sm" id="dockCal">Add calendar</button><label class="chk"><input type="checkbox" id="dockTrash"> Trash at the end</label></div>
-      <div class="row"><button class="btn sm" id="dockReset">Reset dock</button></div>
+      <div class="g2"><div><label class="lab" for="dockBar">Bar color</label><input type="color" id="dockBar"></div><div><label class="lab" for="dockOp">Bar opacity</label><input type="range" id="dockOp" min="0" max="1" step="0.05"></div></div>
+      <div class="row"><button class="btn sm pri" id="dockPng">Download dock only (transparent PNG)</button><button class="btn sm" id="dockReset">Reset dock</button></div>
     </div></details>
     <details class="sec"><summary>Use a reference</summary><div>
       <p class="note" style="margin-top:0">Upload a screenshot of a design you like. Claude picks the closest style and matches its colors and fonts.</p>
@@ -380,6 +382,15 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
 .sbbar{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:var(--zac2);color:#fff;padding:16px 34px;font:500 23px/1 var(--zfb),sans-serif;white-space:nowrap;border-radius:6px}
 .sq .pol{left:5%;top:14%;width:31%}.sq .nb{left:41%;top:7%;width:53%}.sq .torn{left:5%;top:67%;width:34%}
 .tt .nb{left:8%;top:8%;width:84%}.tt .pol{left:7%;top:52%;width:44%}.tt .torn{right:7%;top:59%;width:40%}
+/* dock generator */
+.dkb{position:absolute;inset:0;background:linear-gradient(165deg,var(--zbg) 10%,var(--zac) 170%);color:var(--zink);text-align:center}
+.dkd{position:absolute;left:0;right:0;top:9%;font:500 26px/1 var(--zfb),sans-serif;letter-spacing:.04em;opacity:.85}
+.dkt{position:absolute;left:7%;right:7%;top:15%;font-family:var(--zfd),serif;font-weight:400;line-height:1;text-wrap:balance}
+.dkq{position:absolute;left:14%;right:14%;bottom:7%;text-wrap:balance;font:calc(26px*var(--bs))/1.35 var(--zfb),sans-serif;opacity:.85}
+.dkw{position:absolute;left:0;right:0;top:56%;height:0}
+.dkw .mdock{bottom:auto;top:0;transform:translateX(-50%) scale(var(--sc));transform-origin:50% 0}
+.tt .dkt{top:20%}.tt .dkw{top:64%}.tt .dkd{top:14%}
+.z .mdock.solo{position:static;transform:none;display:inline-flex}
 /* marker notes + message bubble */
 .mk{position:absolute;inset:0;background-color:var(--zbg);background-size:160px 160px}
 .mk .hw2{font-family:var(--zfh),cursive;color:var(--zink);text-transform:uppercase;letter-spacing:.04em}
@@ -510,12 +521,41 @@ const S=(k,x,y,r=0,t,col,s=1)=>({k,x,y,r,s,t:t??SDT[k]??'',c:col||SDC[k]});
 /* ---------- dock (shared by macOS + Desktop) ---------- */
 const DLS='zinediary.dock';let dockDoc=null,dockT;
 const isHex=x=>/^#[0-9a-f]{6}$/i.test(x||'');
-function defaultDock(){const app=g=>{const [a,b]=g.split(',');return{id:uid(),k:'app',t:'',c1:a,c2:b,img:''}};return{items:[...DOCK.slice(0,4).map(app),{id:uid(),k:'cal'},...DOCK.slice(4).map(app)],trash:true}}
-function cleanDock(v){if(!v||!Array.isArray(v.items))return null;return{trash:v.trash!==false,items:v.items.slice(0,12).map(x=>x&&x.k==='cal'?{id:String(x.id||uid()),k:'cal'}:{id:String(x?.id||uid()),k:'app',t:String(x?.t||'').slice(0,3),c1:isHex(x?.c1)?x.c1:'#cccccc',c2:isHex(x?.c2)?x.c2:'#999999',img:typeof x?.img==='string'&&x.img.startsWith('data:image/')&&x.img.length<300000?x.img:''})}}
+const APPS={browser:['Browser','#7fd3ff','#3a7bff','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'],
+mail:['Mail','#6ec6ff','#1e6ff0','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/>'],
+chat:['Messages','#7ee08a','#2fbf4a','<path d="M4 5h16v11H9l-5 4z"/>'],
+phone:['Phone','#8ff09a','#34c759','<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/>'],
+gallery:['Photos','#ffd36b','#ff7a59','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/>'],
+camera:['Camera','#d9d9de','#8e8e93','<rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/>'],
+music:['Music','#ff6b8a','#ff2d55','<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/>'],
+video:['Video','#ff8a65','#e5392b','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'],
+notes:['Notes','#fff3a0','#f5c400','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+files:['Files','#7cc4ff','#2f8cff','<path d="M3 7h6l2 2h10v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'],
+book:['Books','#ffb36b','#ff7a1a','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M19 19v2H6"/>'],
+pen:['Draw','#3b3b3b','#111111','<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'],
+shape:['Design','#c7a2ff','#7c3aed','<circle cx="9" cy="9" r="5"/><rect x="11" y="11" width="9" height="9" rx="1.5"/>'],
+map:['Maps','#9ee6a0','#3aa0ff','<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'],
+clock:['Clock','#3a3a3c','#111111','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+settings:['Settings','#c7c7cc','#6e6e73','<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'],
+heart:['Health','#ffb3c7','#ff4f7b','<path d="M12 20s-7-4.5-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.5-9 9-9 9z"/>'],
+bag:['Shop','#a5f3fc','#06b6d4','<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'],
+wallet:['Wallet','#334155','#0f172a','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 9h18M16 14h2"/>'],
+cloud:['Cloud','#e0f2fe','#60a5fa','<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>'],
+sun:['Weather','#fdba74','#f97316','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+star:['Favorites','#fde68a','#f59e0b','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'],
+game:['Games','#a78bfa','#4f46e5','<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".9" fill="currentColor"/><circle cx="18" cy="13" r=".9" fill="currentColor"/>']};
+const DSETS={Everyday:['browser','mail','chat','gallery','cal','music','notes','settings'],Creative:['pen','shape','gallery','files','cal','mail','music'],Cozy:['book','music','heart','notes','camera','sun','cloud'],Minimal:['browser','chat','gallery','cal']};
+const appItem=g=>g==='cal'?{id:uid(),k:'cal'}:{id:uid(),k:'app',g,t:'',c1:APPS[g][1],c2:APPS[g][2],img:''};
+function defaultDock(set='Everyday'){return{items:DSETS[set].map(appItem),trash:true,bar:'#ffffff',op:.5}}
+function cleanDock(v){if(!v||!Array.isArray(v.items))return null;return{trash:v.trash!==false,bar:isHex(v.bar)?v.bar:'#ffffff',op:Number.isFinite(+v.op)?clamp(+v.op,0,1):.5,items:v.items.slice(0,12).map(x=>x&&x.k==='cal'?{id:String(x.id||uid()),k:'cal'}:{id:String(x?.id||uid()),k:'app',g:APPS[x?.g]?x.g:'',t:String(x?.t||'').slice(0,3),c1:isHex(x?.c1)?x.c1:'#cccccc',c2:isHex(x?.c2)?x.c2:'#999999',img:typeof x?.img==='string'&&x.img.startsWith('data:image/')&&x.img.length<300000?x.img:''})}}
 let dock=(()=>{try{return cleanDock(JSON.parse(localStorage.getItem(DLS)||'null'))}catch{return null}})()||defaultDock();
 const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const TRASH='<svg width="44" height="50" viewBox="0 0 44 50"><rect x="6" y="10" width="32" height="38" rx="5" fill="rgba(255,255,255,.6)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="3" y="5" width="38" height="6" rx="3" fill="rgba(255,255,255,.85)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M15 17v24M22 17v24M29 17v24" stroke="rgba(0,0,0,.22)" stroke-width="2"/></svg>';
-function dockHTML(c){return `<div class="mdock">${dock.items.map(it=>it.k==='cal'?`<i class="cal"><small>${esc(c.monthName.slice(0,3))}</small>${c.dayNum}</i>`:it.img?`<i style="background-image:url(${it.img});background-color:transparent"></i>`:`<i style="background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.62?'#111':'#fff'}">${esc(it.t)}</i>`).join('')}${dock.trash?`<b class="sep"></b><i class="trash">${TRASH}</i>`:''}</div>`}
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const glyph=g=>`<svg width="58%" height="58%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${APPS[g][3]}</svg>`;
+function iconHTML(it,c){if(it.k==='cal')return `<i class="cal"><small>${esc(c.monthName.slice(0,3))}</small>${c.dayNum}</i>`;if(it.img)return `<i style="background-image:url(${it.img});background-color:transparent"></i>`;
+ return `<i style="background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.72?'#222':'#fff'}">${it.g&&APPS[it.g]?glyph(it.g):esc(it.t)}</i>`}
+function dockHTML(c,cls=''){return `<div class="mdock ${cls}" style="background:${rgba(dock.bar||'#ffffff',dock.op??.5)};border-color:${rgba(dock.bar||'#ffffff',Math.min(1,(dock.op??.5)+.2))}">${dock.items.map(it=>iconHTML(it,c)).join('')}${dock.trash?`<b class="sep"></b><i class="trash">${TRASH}</i>`:''}</div>`}
 function saveDock(){try{localStorage.setItem(DLS,JSON.stringify(dock))}catch{}clearTimeout(dockT);if(dockDoc)dockT=setTimeout(()=>dockDoc.set(JSON.parse(JSON.stringify(dock))).catch(()=>{}),1200)}
 
 /* ---------- dot-to-dot letters (x 0–4, y 0–6) ---------- */
@@ -638,6 +678,11 @@ label:{name:'Label',d:{bg:'#7b7770',paper:'#ffffff',ink:'#ffffff',ac:'#1f35ff',a
  <h1 class="lbt" style="font-size:calc(${fit(r.title,880,2,.44,tt?250:170)}px*var(--ts))">${esc(r.title)}</h1>
  <div class="lbs"><div class="vl"></div><div class="hl"></div><div class="mono">${esc(mono)}</div><div class="lbn">${String(c.doy).padStart(3,'0')}</div></div>
  <div class="bl"></div><div class="lbh">${esc(c.handle)}</div></div>`}},
+dock:{name:'Dock',d:{bg:'#c9d6ff',paper:'#ffffff',ink:'#ffffff',ac:'#2b3df5',ac2:'#fff07a',fd:'Instrument Serif',fb:'Inter Tight',fh:'Pen Handwriting'},
+ pre:[{bg:'#c9d6ff',paper:'#ffffff',ink:'#ffffff',ac:'#2b3df5',ac2:'#fff07a'},{bg:'#ffd9c7',paper:'#ffffff',ink:'#2a160e',ac:'#e2552d',ac2:'#ffe9a8'},{bg:'#2a2f45',paper:'#ffffff',ink:'#eceef5',ac:'#06070d',ac2:'#ffd86b'},{bg:'#a9c8a4',paper:'#ffffff',ink:'#ffffff',ac:'#3c6b4a',ac2:'#fff59a'}],
+ st:()=>[],
+ render:c=>{const r=c.r,n=dock.items.length,w=n*66+Math.max(0,n-1)*14+32+(dock.trash?96:0),sc=Math.min(c.tt?1.7:1.6,980/w).toFixed(3);
+ return `<div class="dkb">${P(c)}<p class="dkd">${esc(c.dateLong)}</p><h1 class="dkt" style="font-size:calc(${fit(r.title,900,2,.45,c.tt?150:120)}px*var(--ts))">${esc(r.title)}</h1><p class="dkq">${esc(r.quote)}</p><div class="dkw" style="--sc:${sc}">${dockHTML(c)}</div></div>`}},
 marker:{name:'Marker',d:{bg:'#ecebe7',paper:'#ffffff',ink:'#1f2bd6',ac:'#1d7bf2',ac2:'#f4d03f',fd:'Instrument Serif',fb:'Inter Tight',fh:'Pen Handwriting'},
  pre:[{bg:'#ecebe7',paper:'#ffffff',ink:'#1f2bd6',ac:'#1d7bf2',ac2:'#f4d03f'},{bg:'#f3eee6',paper:'#ffffff',ink:'#b3121b',ac:'#34c759',ac2:'#ff8fc8'},{bg:'#1c1c1e',paper:'#ffffff',ink:'#f4f1e8',ac:'#3a3a3c',ac2:'#f4d03f'},{bg:'#e9eef7',paper:'#111111',ink:'#111111',ac:'#e5e5ea',ac2:'#ff6b3d'}],
  st:()=>[],
@@ -831,22 +876,32 @@ $('#copyCap').addEventListener('click',async()=>{const t=(cur.recap||{}).caption
  try{await navigator.clipboard.writeText(t);toast('Caption copied')}catch{const r=document.createRange();r.selectNodeContents($('#capTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Text selected — copy it manually')}});
 
 /* ---------- dock editor ---------- */
-function renderDockList(){$('#dockTrash').checked=dock.trash;$('#dockList').innerHTML=dock.items.map((it,i)=>{const mv=`<span class="grow"></span><button class="btn sm" data-mv="-1" aria-label="Move left"${i?'':' disabled'}>←</button><button class="btn sm" data-mv="1" aria-label="Move right"${i<dock.items.length-1?'':' disabled'}>→</button><button class="btn sm" data-rm aria-label="Remove">Remove</button>`;
+function renderDockList(){$('#dockTrash').checked=dock.trash;$('#dockBar').value=dock.bar||'#ffffff';$('#dockOp').value=dock.op??.5;$('#dockSets').innerHTML=Object.keys(DSETS).map(k=>`<button class="chip" data-set="${k}">${k}</button>`).join('');$('#dockList').innerHTML=dock.items.map((it,i)=>{const mv=`<span class="grow"></span><button class="btn sm" data-mv="-1" aria-label="Move left"${i?'':' disabled'}>←</button><button class="btn sm" data-mv="1" aria-label="Move right"${i<dock.items.length-1?'':' disabled'}>→</button><button class="btn sm" data-rm aria-label="Remove">Remove</button>`;
  if(it.k==='cal')return `<div class="drow" data-id="${esc(it.id)}"><span class="dprev" style="background:#fff;color:#e53935">${c0().dayNum}</span><span style="font-size:14px">Calendar (today's date)</span>${mv}</div>`;
- const pv=it.img?`background-image:url(${it.img})`:`background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.62?'#111':'#fff'}`;
- return `<div class="drow" data-id="${esc(it.id)}"><span class="dprev" style="${pv}">${it.img?'':esc(it.t)}</span>${it.img?`<button class="btn sm" data-noimg>Remove image</button>`:`<input class="in" data-f="t" maxlength="3" placeholder="Aa" aria-label="Label" value="${esc(it.t)}"><input type="color" data-f="c1" aria-label="Top color" value="${it.c1}"><input type="color" data-f="c2" aria-label="Bottom color" value="${it.c2}">`}<span class="btn sm file">Image<input type="file" accept="image/*" data-f="img"></span>${mv}</div>`}).join('')}
+ const pv=it.img?`background-image:url(${it.img})`:`background:linear-gradient(160deg,${it.c1},${it.c2});color:${lum(it.c1)>.72?'#222':'#fff'}`;
+ return `<div class="drow" data-id="${esc(it.id)}"><span class="dprev" style="${pv}">${it.img?'':it.g&&APPS[it.g]?glyph(it.g):esc(it.t)}</span>${it.img?`<button class="btn sm" data-noimg>Remove image</button>`:`<select class="in" data-f="g" aria-label="App icon" style="width:auto;flex:1 1 130px"><option value="">Label only</option>${Object.entries(APPS).map(([k,v])=>`<option value="${k}"${it.g===k?' selected':''}>${v[0]}</option>`).join('')}</select>${it.g?'':`<input class="in" data-f="t" maxlength="3" placeholder="Aa" aria-label="Label" value="${esc(it.t)}">`}<input type="color" data-f="c1" aria-label="Top color" value="${it.c1}"><input type="color" data-f="c2" aria-label="Bottom color" value="${it.c2}">`}<span class="btn sm file">Image<input type="file" accept="image/*" data-f="img"></span>${mv}</div>`}).join('')}
 const c0=()=>ctx(cur.fmt);
 const dIt=el=>{const r=el.closest('.drow');return r?dock.items.find(x=>x.id===r.dataset.id):null};
 function dockChanged(list=true){saveDock();if(list)renderDockList();renderPreview()}
-$('#dockList').addEventListener('input',e=>{const it=dIt(e.target),f=e.target.dataset.f;if(!it||!f||f==='img')return;it[f]=f==='t'?e.target.value.slice(0,3):e.target.value;
- const pv=e.target.closest('.drow').querySelector('.dprev');pv.style.background=`linear-gradient(160deg,${it.c1},${it.c2})`;pv.style.color=lum(it.c1)>.62?'#111':'#fff';pv.textContent=it.t;dockChanged(false)});
+$('#dockList').addEventListener('input',e=>{const it=dIt(e.target),f=e.target.dataset.f;if(!it||!f||f==='img')return;
+ if(f==='g'){it.g=APPS[e.target.value]?e.target.value:'';if(it.g){it.c1=APPS[it.g][1];it.c2=APPS[it.g][2]}dockChanged();return}it[f]=f==='t'?e.target.value.slice(0,3):e.target.value;
+ const pv=e.target.closest('.drow').querySelector('.dprev');pv.style.background=`linear-gradient(160deg,${it.c1},${it.c2})`;pv.style.color=lum(it.c1)>.72?'#222':'#fff';if(!it.g)pv.textContent=it.t;dockChanged(false)});
 $('#dockList').addEventListener('change',async e=>{if(e.target.dataset.f!=='img')return;const it=dIt(e.target),f=e.target.files[0];e.target.value='';if(!it||!f)return;
  try{const cv=await readImg(f,160);it.img=cv.toDataURL('image/png');dockChanged()}catch{toast('That image could not be opened')}});
 $('#dockList').addEventListener('click',e=>{const it=dIt(e.target);if(!it)return;const a=dock.items,i=a.indexOf(it);
  if(e.target.closest('[data-rm]')){a.splice(i,1);dockChanged()}
  else if(e.target.closest('[data-noimg]')){it.img='';dockChanged()}
  else{const m=e.target.closest('[data-mv]');if(m){const j=i+(+m.dataset.mv);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dockChanged()}}});
-$('#dockAdd').addEventListener('click',()=>{if(dock.items.length>=12){toast('The dock holds up to 12 icons');return}const g=DOCK[dock.items.length%DOCK.length].split(',');dock.items.push({id:uid(),k:'app',t:'',c1:g[0],c2:g[1],img:''});dockChanged()});
+$('#dockAdd').addEventListener('click',()=>{if(dock.items.length>=12){toast('The dock holds up to 12 icons');return}const have=new Set(dock.items.map(x=>x.g)),g=Object.keys(APPS).find(k=>!have.has(k))||'star';dock.items.push(appItem(g));dockChanged()});
+$('#dockSets').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;dock.items=DSETS[b.dataset.set].map(appItem);dockChanged()});
+$('#dockBar').addEventListener('input',e=>{dock.bar=e.target.value;dockChanged(false)});
+$('#dockOp').addEventListener('input',e=>{dock.op=+e.target.value;dockChanged(false)});
+$('#dockPng').addEventListener('click',async()=>{const b=$('#dockPng'),old=b.textContent;b.disabled=true;b.textContent='Preparing…';
+ try{await loadH2C();const c=ctx(cur.fmt),d=c.d,el=document.createElement('div');el.className='z';el.style.cssText='width:auto;height:auto;background:transparent;display:inline-block;padding:24px;overflow:visible';
+  const v={'--zfb':qf(d.fb),'--zfd':qf(d.fd),'--zfh':qf(d.fh),'--ts':d.ts,'--bs':d.bs};for(const k in v)el.style.setProperty(k,v[k]);el.innerHTML=dockHTML(c,'solo');
+  const off=$('#off');off.replaceChildren(el);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  let blob;try{const cv=await html2canvas(el,{scale:3,backgroundColor:null,logging:false});blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{off.replaceChildren()}
+  await saveBlob(blob,`dock-${cur.date}.png`)}catch{toast('Could not make the dock image — try once more')}finally{b.disabled=false;b.textContent=old}});
 $('#dockCal').addEventListener('click',()=>{if(dock.items.length>=12){toast('The dock holds up to 12 icons');return}dock.items.push({id:uid(),k:'cal'});dockChanged()});
 $('#dockTrash').addEventListener('change',e=>{dock.trash=e.target.checked;dockChanged(false)});
 $('#dockReset').addEventListener('click',()=>{dock=defaultDock();dockChanged()});
@@ -872,7 +927,7 @@ $('#fontUp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 
 /* ---------- Claude: recap & reference ---------- */
 const TONE={puitis:'poetic and layered — soft, concrete metaphors',minimalis:'minimal — very few words, lots of empty space, every line can stand alone',jujur:'honest and unpolished, like a note to yourself — still never spelling things out'};
-const HINT={marker:'a text message bubble with blue marker notes around it — the lines read like a message you sent yourself, the quote like a note scribbled in the margin',dots:'connect-the-dots lettering — the title is drawn letter by letter, so keep it 2–4 short words',mac:'a notes window on a laptop — lines like slow typing',desk:'a busy laptop desktop with app windows — lines read like note titles in a notes app, the quote like a sticky note to yourself',ios:'lock screen notifications — each line short like an incoming message',locker:'a note taped to a locker — plain, a little playful',tulis:'handwritten scrawl — very short, written fast',majalah:'an editorial magazine — the title like a quiet headline',label:'a photo with annotation labels — sharp keywords like labels',scrap:'a scrapbook — warm and personal',overlay:'huge lowercase type over a photo — the title reads like a sentence split across lines, quote works as a small footnote'};
+const HINT={dock:'a laptop dock on a wallpaper — a short title above it, the quote as a small line below',marker:'a text message bubble with blue marker notes around it — the lines read like a message you sent yourself, the quote like a note scribbled in the margin',dots:'connect-the-dots lettering — the title is drawn letter by letter, so keep it 2–4 short words',mac:'a notes window on a laptop — lines like slow typing',desk:'a busy laptop desktop with app windows — lines read like note titles in a notes app, the quote like a sticky note to yourself',ios:'lock screen notifications — each line short like an incoming message',locker:'a note taped to a locker — plain, a little playful',tulis:'handwritten scrawl — very short, written fast',majalah:'an editorial magazine — the title like a quiet headline',label:'a photo with annotation labels — sharp keywords like labels',scrap:'a scrapbook — warm and personal',overlay:'huge lowercase type over a photo — the title reads like a sentence split across lines, quote works as a small footnote'};
 function prompt(again){const prev=again&&cur.recap?.title?`\nThis is a redo. Make something genuinely different from the previous version (previous title: "${cur.recap.title}"), using different images.`:'';
  const lang=(cur.lang||'en')==='en'?'Write everything in English, even if the entry is in another language (it may be Indonesian or mixed). Natural, contemporary English, not a literal translation.':'Write in the same language as the entry; if it mixes Indonesian and English, mixing naturally is fine.';
  return `You are a zine writer. Turn someone's diary entry into short text for a visual they will share on Instagram Stories or TikTok.
@@ -943,12 +998,13 @@ async function render(fmt){await loadH2C();const d=design();
  await Promise.all([d.fd,d.fb,d.fh].flatMap(f=>[`400 40px ${qf(f)}`,`italic 400 40px ${qf(f)}`,`700 40px ${qf(f)}`].map(x=>document.fonts.load(x).catch(()=>{}))));
  const off=$('#off'),el=buildStage(fmt,null);off.replaceChildren(el);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  const H=fmt==='tt'?1920:1080;try{const cv=await html2canvas(el,{scale:1,width:1080,height:H,backgroundColor:null,logging:false,useCORS:true});return await new Promise(r=>cv.toBlob(r,'image/png'))}finally{off.replaceChildren()}}
+async function saveBlob(blob,name){if(!blob)throw new Error('blob');
+ if(!CL){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Image downloaded');return}
+ const dl=await Promise.race([dlP,wait(2500).then(()=>null)]);
+ if(dl){try{await dl.save({filename:name,data:blob});toast('Image ready — check your downloads');return}catch(err){if(/declin|cancel|abort/i.test(String(err?.code||err?.message||''))){toast('Not saved');return}}}
+ const m=$('#mimg');if(m.src.startsWith('blob:'))URL.revokeObjectURL(m.src);m.src=URL.createObjectURL(blob);$('#modal').hidden=false}
 $('#dl').addEventListener('click',async()=>{const b=$('#dl'),old=b.textContent;b.disabled=true;b.textContent='Preparing…';
- try{const blob=await render(cur.fmt);if(!blob)throw new Error('blob');const name=`zine-${cur.date}-${cur.fmt==='tt'?'9x16':'1x1'}.png`;
-  const dl=await Promise.race([dlP,wait(2500).then(()=>null)]);
-  if(!CL){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Image downloaded');return}
-  if(dl){try{await dl.save({filename:name,data:blob});toast('Image ready — check your downloads');return}catch(err){if(/declin|cancel|abort/i.test(String(err?.code||err?.message||''))){toast('Not saved');return}}}
-  const m=$('#mimg');if(m.src.startsWith('blob:'))URL.revokeObjectURL(m.src);m.src=URL.createObjectURL(blob);$('#modal').hidden=false}
+ try{const blob=await render(cur.fmt);await saveBlob(blob,`zine-${cur.date}-${cur.fmt==='tt'?'9x16':'1x1'}.png`)}
  catch{toast('Could not make the image — try once more')}finally{b.disabled=false;b.textContent=old}});
 $('#mclose').addEventListener('click',()=>{$('#modal').hidden=true});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
